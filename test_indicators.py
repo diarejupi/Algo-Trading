@@ -51,3 +51,6 @@ class TestIndicators(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             moving_averages([], 3)
+
+if __name__ == "__main__":
+    unittest.main()
