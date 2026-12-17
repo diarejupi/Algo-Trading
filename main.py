@@ -8,7 +8,7 @@ from indicators import (
     moving_averages
 )
 
-from strategies import sma_crossover
+from strategies import sma_crossover, ema_crossover
 
 def main():
     records = load_market_data("data/aapl.csv")
@@ -19,6 +19,7 @@ def main():
     long_period = 50
 
     signals = sma_crossover(prices, short_period, long_period)
+    emasignals = ema_crossover(prices, short_period, long_period)
 
     print("=== Market Price Analysis === ")
     print(f"Average price: {average_price(prices):.2f}")
@@ -40,6 +41,20 @@ def main():
 
     signal_records = records[long_period:]
     for record, signal in zip(signal_records, signals):
+        if signal != "HOLD":
+            print(f"{record['date']} | {signal} | ${record['close']:.2f}")
+
+    print("\n=== EMA Crossover Strategy ===")
+    print(f"Total signals: {len(emasignals)}")
+    print(f"Latest 5 signals: {emasignals[-5:]}")
+    emabuysignals = emasignals.count("BUY")
+    emasellsignals = emasignals.count("SELL")
+    emaholdsignals = emasignals.count("HOLD")
+    print(f"There are {emabuysignals} buy signals in total")
+    print(f"There are {emasellsignals} sell signals in total")
+    print(f"There are {emaholdsignals} hold signals in total")
+    
+    for record, signal in zip(signal_records, emasignals):
         if signal != "HOLD":
             print(f"{record['date']} | {signal} | ${record['close']:.2f}")
 

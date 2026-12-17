@@ -1,5 +1,5 @@
 import unittest
-from strategies import sma_crossover
+from strategies import sma_crossover, ema_crossover
 
 class TestStrategies(unittest.TestCase):
     def test_sma_hold_signals(self):
@@ -110,6 +110,80 @@ class TestStrategies(unittest.TestCase):
         signals = sma_crossover(prices, 2, 3)
 
         self.assertEqual(signals, ["HOLD"])
+
+    def test_ema_buy_signal(self):
+        prices = [100, 100, 100, 110]
+
+        signals = ema_crossover(prices, 2, 3)
+
+        self.assertEqual(signals, ["BUY"])
+
+    def test_ema_sell_signal(self):
+        prices = [100, 100, 100, 90]
+
+        signals = ema_crossover(prices, 2, 3)
+
+        self.assertEqual(signals, ["SELL"])
+
+    def test_ema_hold_signal(self):
+        prices = [100, 100, 100, 100]
+
+        signals = ema_crossover(prices, 2, 3)
+
+        self.assertEqual(signals, ["HOLD"])
+
+    def test_ema_multiple_signals(self):
+        prices = [100, 100, 100, 110, 90]
+
+        signals = ema_crossover(prices, 2, 3)
+
+        self.assertEqual(signals, ["BUY", "SELL"])
+
+    def test_ema_invalid_periods(self):
+        prices = [100, 105, 110, 95, 115, 120, 125]
+
+        with self.assertRaises(ValueError):
+            ema_crossover(prices, 0, 5)
+
+        with self.assertRaises(ValueError):
+            ema_crossover(prices, -3, 5)
+
+        with self.assertRaises(ValueError):
+            ema_crossover(prices, 3, 0)
+
+        with self.assertRaises(ValueError):
+            ema_crossover(prices, 3, -5)
+
+        with self.assertRaises(ValueError):
+            ema_crossover(prices, 3, 3)
+
+        with self.assertRaises(ValueError):
+            ema_crossover(prices, 5, 3)
+
+    def test_ema_insufficient_prices(self):
+        prices = [100, 105, 110, 115]
+
+        with self.assertRaises(ValueError):
+            ema_crossover(prices, 3, 5)
+
+    def test_ema_empty_prices(self):
+        prices = []
+
+        with self.assertRaises(ValueError):
+            ema_crossover(prices, 3, 5)
+
+    def test_ema_minimum_prices(self):
+        prices = [100, 105, 110, 115, 120, 125]
+
+        signals = ema_crossover(prices, 3, 5)
+
+        self.assertEqual(signals, ["HOLD"])
+
+    def test_ema_signal_length(self):
+        prices = [100, 105, 110, 95, 115, 120, 125]
+
+        signals = ema_crossover(prices, 3, 5)
+        self.assertEqual(len(signals), len(prices) - 5)
 
 
 
