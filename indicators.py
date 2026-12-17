@@ -54,3 +54,20 @@ def moving_averages(prices, period):
         averages.append(average)
 
     return averages 
+
+def exponential_moving_averages(prices, period):
+    if period <= 0 or period > len(prices):
+        raise ValueError("Invalid period")
+
+    alpha = 2 / (period + 1) 
+
+    firstema = average_price(prices[:period])
+    emas = [firstema]
+
+    for i in range(period, len(prices)):
+        currentprice = prices[i]
+        previousema = emas[-1]
+        newema = currentprice * alpha + previousema * (1 - alpha)
+        emas.append(newema)
+
+    return emas

@@ -1,4 +1,4 @@
-from indicators import moving_averages
+from indicators import moving_averages, exponential_moving_averages
 
 def sma_crossover(prices, short_period=20, long_period=50):
     if short_period <= 0 or long_period <= 0:

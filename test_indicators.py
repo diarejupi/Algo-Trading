@@ -1,5 +1,13 @@
 import unittest
-from indicators import average_price, highest_price, lowest_price, count_increases, daily_returns, moving_averages
+from indicators import (
+    average_price,
+    highest_price,
+    lowest_price,
+    count_increases,
+    daily_returns,
+    moving_averages,
+    exponential_moving_averages
+)
 
 class TestIndicators(unittest.TestCase):
 
@@ -51,6 +59,64 @@ class TestIndicators(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             moving_averages([], 3)
+
+    def test_exponential_moving_averages(self):
+        prices = [100, 105, 110, 115, 120]
+
+        result = exponential_moving_averages(prices, 3)
+
+        self.assertEqual(result, [105.0, 110.0, 115.0])
+
+    def test_ema_price_changes(self):
+        prices = [100, 100, 100, 120, 90]
+
+        result  = exponential_moving_averages(prices, 3)
+
+        self.assertEqual(result, [100.0, 110.0, 100.0])
+
+    def test_ema_constant_prices(self):
+        prices = [100, 100, 100, 100, 100]
+
+        result = exponential_moving_averages(prices, 3)
+
+        self.assertEqual(result, [100.0, 100.0, 100.0])
+
+    def test_ema_period_one(self):
+        prices = [100, 105, 110, 95, 120]
+
+        result = exponential_moving_averages(prices, 1)
+
+        self.assertEqual(result, prices)
+
+    def test_ema_full_period(self):
+        prices = [100, 105, 110, 115, 120]
+
+        result = exponential_moving_averages(prices, 5)
+
+        self.assertEqual(result, [110.0])
+
+    def test_ema_invalid_period(self):
+        prices = [100, 105, 110, 115, 120]
+
+        with self.assertRaises(ValueError):
+            exponential_moving_averages(prices, 0)
+
+        with self.assertRaises(ValueError):
+            exponential_moving_averages(prices, -3)
+
+        with self.assertRaises(ValueError):
+            exponential_moving_averages(prices, 6)
+
+    def test_ema_empty_prices(self):
+        prices = []
+        with self.assertRaises(ValueError):
+            exponential_moving_averages(prices, 3)
+
+    def test_ema_fractional_values(self):
+        prices = [100, 105, 110, 120, 95]
+        result = exponential_moving_averages(prices, 3)
+        self.assertEqual(result, [105.0, 112.5, 103.75])
+
 
 if __name__ == "__main__":
     unittest.main()
